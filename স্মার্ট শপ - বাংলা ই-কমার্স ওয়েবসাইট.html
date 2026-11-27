@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>স্মার্ট শপ | অনলাইন স্টোর ও বিকাশ পেমেন্ট</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Hind Siliguri for crisp Bengali typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'sans-serif'],
+          },
+          colors: {
+            bkash: {
+              DEFAULT: '#e2136e',
+              dark: '#c10e5d',
+              light: '#fdf2f7',
+              border: '#f8b4d2'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for smooth UX */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-bkash selection:text-white">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-slate-900 text-white text-xs sm:text-sm py-2 px-4 text-center">
+    <span>সারা বাংলাদেশে দ্রুত হোম ডেলিভারি! বিকাশে পেমেন্ট করুন: </span>
+    <button onclick="copyBkashQuick()" class="font-bold text-pink-400 underline hover:text-pink-300 ml-1 cursor-pointer">
+      01975567611 (কপি করতে ক্লিক করুন)
+    </button>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetFilters()">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bkash to-pink-600 flex items-center justify-center text-white shadow-md shadow-pink-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-none">স্মার্ট শপ</h1>
+            <p class="text-[11px] text-slate-500 font-medium">বিশ্বস্ত অনলাইন মার্কেটপ্লেস</p>
+          </div>
+        </div>
+
+        <!-- Desktop Search Bar -->
+        <div class="hidden md:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <input
+              type="text"
+              id="searchInputDesktop"
+              oninput="handleSearch(this.value)"
+              placeholder="পণ্য খুঁজুন (যেমন: ঘড়ি, বই, ইয়ারবাড)..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-bkash/30 focus:border-bkash text-sm transition"
+            />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Orders History Button -->
+          <button
+            onclick="openOrdersModal()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+            title="অর্ডার তালিকা দেখুন"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="hidden sm:inline">অর্ডারসমূহ</span>
+            <span id="orderCountBadge" class="bg-slate-800 text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+
+          <!-- Admin Add Product Toggle -->
+          <button
+            onclick="openAdminModal()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+            title="নতুন পণ্য যোগ বা পরিচালনা করুন"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span class="hidden sm:inline">অ্যাডমিন</span>
+          </button>
+
+          <!-- Cart Trigger Button -->
+          <button
+            onclick="toggleCartDrawer(true)"
+            class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-bkash hover:bg-bkash-dark shadow-sm shadow-pink-200 transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span class="hidden sm:inline">কার্ট</span>
+            <span id="cartBadge" class="bg-white text-bkash font-bold text-xs px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="pb-3 md:hidden">
+        <div class="relative w-full">
+          <input
+            type="text"
+            id="searchInputMobile"
+            oninput="handleSearch(this.value)"
+            placeholder="পণ্য খুঁজুন..."
+            class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-bkash text-sm"
+          />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-pink-950 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="max-w-xl text-center md:text-left">
+          <span class="inline-block px-3 py-1 rounded-full bg-bkash/20 border border-pink-400/30 text-pink-300 text-xs font-semibold mb-3">
+            সহজ ও নিরাপদ বিকাশ পেমেন্ট সুবিধা
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-bold leading-tight mb-3">
+            পছন্দের সেরা পণ্য কিনুন ঘরে বসেই, পেমেন্ট করুন বিকাশে!
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base mb-5">
+            সেরা মানের গ্যাজেট, বই এবং লাইফস্টাইল পণ্য অর্ডার করুন। সরাসরি আমাদের বিকাশ নম্বর <strong class="text-pink-300">01975567611</strong>-এ পেমেন্ট করে ট্রানজেকশন আইডি দিয়ে অর্ডার নিশ্চিত করুন।
+          </p>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <a href="#productsSection" class="px-5 py-2.5 rounded-xl bg-bkash hover:bg-bkash-dark text-white font-semibold text-sm shadow-lg shadow-pink-900/40 transition">
+              পণ্যসমূহ দেখুন
+            </a>
+            <button onclick="copyBkashQuick()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium text-sm flex items-center gap-2 transition cursor-pointer">
+              <span>বিকাশ: 01975567611</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick bKash Card Info -->
+        <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs uppercase tracking-wider text-pink-300 font-semibold">অফিসিয়াল পেমেন্ট নম্বর</span>
+            <span class="px-2 py-0.5 rounded bg-bkash text-white text-xs font-bold">bKash</span>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-3.5 flex items-center justify-between border border-pink-500/30 mb-3">
+            <span class="text-xl sm:text-2xl font-bold tracking-wider text-white">01975567611</span>
+            <button onclick="copyBkashQuick()" class="px-3 py-1.5 rounded-lg bg-bkash hover:bg-bkash-dark text-xs font-semibold text-white transition cursor-pointer">
+              কপি করুন
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            * Send Money অথবা Payment অপশন ব্যবহার করে পেমেন্ট সম্পন্ন করার পর TrxID সংরক্ষণ করুন।
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content: Category Filters & Product Grid -->
+  <main id="productsSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Category Filter Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h3 class="text-xl font-bold text-slate-900">আমাদের পণ্যসমূহ</h3>
+        <p class="text-sm text-slate-500">পছন্দের পণ্য কার্টে যোগ করে সহজেই অর্ডার করুন</p>
+      </div>
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Products rendered dynamically -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="emptyProductState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+      <p class="text-lg font-semibold text-slate-700 mb-1">দুঃখিত, কোনো পণ্য পাওয়া যায়নি!</p>
+      <p class="text-sm text-slate-500 mb-4">অন্য কোনো নাম বা ক্যাটাগরি দিয়ে আবার চেষ্টা করুন।</p>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-bkash text-white text-sm font-semibold hover:bg-bkash-dark transition cursor-pointer">
+        সব পণ্য দেখুন
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div>
+          <h4 class="text-lg font-bold text-slate-900">স্মার্ট শপ (Smart Shop)</h4>
+          <p class="text-sm text-slate-500 mt-1">দ্রুত ডেলিভারি এবং নিরাপদ বিকাশ পেমেন্টের বিশ্বস্ত অনলাইন স্টোর।</p>
+        </div>
+        <div class="bg-bkash-light border border-bkash-border rounded-xl p-3.5 text-center">
+          <p class="text-xs text-slate-600 font-medium">বিকাশ পেমেন্ট / হেল্পলাইন নম্বর</p>
+          <p class="text-lg font-bold text-bkash tracking-wide">01975567611</p>
+        </div>
+        <div class="text-sm text-slate-500 md:text-right">
+          <p>© ২০২৬ স্মার্ট শপ। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p class="text-xs mt-1">ডেলিভারি সময়: কুষ্টিয়ার ভেতরে ২৪ ঘণ্টা, কুষ্টিয়ার বাইরে ২-৪ দিন।</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OUT SHOPPING CART DRAWER ==================== -->
+  <div id="cartBackdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Cart Header -->
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2">
+        <h3 class="text-lg font-bold text-slate-900">আপনার শপিং কার্ট</h3>
+        <span id="drawerCartCount" class="px-2 py-0.5 rounded-full bg-bkash text-white text-xs font-bold">0</span>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 transition cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cart Body (Items + Delivery + Totals) -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Empty Cart View -->
+      <div id="emptyCartMessage" class="text-center py-12">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <p class="font-semibold text-slate-700">আপনার কার্টটি বর্তমানে খালি</p>
+        <p class="text-sm text-slate-500 mt-1 mb-4">পছন্দের পণ্য কার্টে যোগ করে অর্ডার শুরু করুন।</p>
+        <button onclick="toggleCartDrawer(false)" class="px-4 py-2 rounded-xl bg-bkash text-white text-sm font-semibold hover:bg-bkash-dark transition cursor-pointer">
+          কেনাকাটা করুন
+        </button>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cartItemsList" class="space-y-3"></div>
+
+      <!-- Delivery Location & Summary Box -->
+      <div id="cartSummaryBox" class="hidden space-y-4 pt-4 border-t border-slate-200">
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-2">ডেলিভারি এলাকা নির্বাচন করুন:</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="deliveryZone" value="60" checked onchange="updateCartUI()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-bkash peer-checked:bg-bkash-light transition text-center">
+                <p class="text-sm font-bold text-slate-800">কুষ্টিয়ার ভেতরে</p>
+                <p class="text-xs text-bkash font-semibold">ডেলিভারি চার্জ: ৳৬০</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="deliveryZone" value="120" onchange="updateCartUI()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-bkash peer-checked:bg-bkash-light transition text-center">
+                <p class="text-sm font-bold text-slate-800">কুষ্টিয়ার বাইরে</p>
+                <p class="text-xs text-bkash font-semibold">ডেলিভারি চার্জ: ৳১২০</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="bg-slate-50 rounded-xl p-4 space-y-2 text-sm border border-slate-200">
+          <div class="flex justify-between text-slate-600">
+            <span>পণ্যের মোট মূল্য (Subtotal):</span>
+            <span id="cartSubtotal" class="font-semibold text-slate-800">৳0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>ডেলিভারি চার্জ:</span>
+            <span id="cartDeliveryFee" class="font-semibold text-slate-800">৳60</span>
+          </div>
+          <div class="border-t border-slate-200 pt-2 flex justify-between text-base font-bold text-slate-900">
+            <span>সর্বমোট পরিশোধযোগ্য:</span>
+            <span id="cartGrandTotal" class="text-bkash text-lg">৳0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Footer CTA -->
+    <div id="cartFooterAction" class="hidden p-4 border-t border-slate-200 bg-white">
+      <button
+        onclick="openCheckoutModal()"
+        class="w-full py-3 px-4 rounded-xl bg-bkash hover:bg-bkash-dark text-white font-bold text-base shadow-lg shadow-pink-200 flex items-center justify-center gap-2 transition cursor-pointer"
+      >
+        <span>বিকাশে চেকআউট করুন</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== BKASH CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <!-- Modal Header -->
+      <div class="bg-bkash text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold">অর্ডার ও বিকাশ পেমেন্ট সম্পন্ন করুন</h3>
+          <p class="text-xs text-pink-100">সঠিক তথ্য ও বিকাশ ট্রানজেকশন আইডি দিয়ে অর্ডার নিশ্চিত করুন</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="checkoutForm" onsubmit="submitOrder(event)" class="p-5 sm:p-6 space-y-5">
+        <!-- Customer Information -->
+        <div>
+          <h4 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center">১</span>
+            ক্রেতার তথ্য ও ডেলিভারি ঠিকানা
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ক্রেতার নাম *</label>
+              <input
+                type="text"
+                id="custName"
+                required
+                placeholder="আপনার পূর্ণ নাম লিখুন"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-bkash text-sm"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">যোগাযোগের মোবাইল নম্বর *</label>
+              <input
+                type="tel"
+                id="custPhone"
+                required
+                placeholder="01XXXXXXXXX"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-bkash text-sm"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা *</label>
+              <textarea
+                id="custAddress"
+                rows="2"
+                required
+                placeholder="বাসা/হোল্ডিং নং, রোড, এলাকা, থানা ও জেলার নাম লিখুন"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-bkash text-sm"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated bKash Payment Section (#e2136e) -->
+        <div class="rounded-2xl border-2 border-bkash bg-bkash-light p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-bkash-border pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-bkash text-white text-xs font-bold flex items-center justify-center">২</span>
+              <h4 class="text-base font-bold text-bkash">বিকাশ পেমেন্ট নির্দেশনা</h4>
+            </div>
+            <div class="bg-white px-3 py-1 rounded-lg border border-bkash-border text-sm font-bold text-slate-800">
+              মোট পরিশোধযোগ্য: <span id="checkoutPayableAmount" class="text-bkash text-base">৳0</span>
+            </div>
+          </div>
+
+          <!-- Number Box with One-Click Copy -->
+          <div class="bg-white rounded-xl p-3.5 border border-dashed border-bkash flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs text-slate-500 font-medium">আমাদের বিকাশ নম্বর (Personal / Merchant):</p>
+              <p id="checkoutBkashNum" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-wider">01975567611</p>
+            </div>
+            <button
+              type="button"
+              onclick="copyCheckoutBkash()"
+              class="px-4 py-2 rounded-xl bg-bkash hover:bg-bkash-dark text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>নম্বর কপি করুন</span>
+            </button>
+          </div>
+          <p id="checkoutCopyFeedback" class="text-xs font-semibold text-emerald-700 hidden"></p>
+
+          <!-- Step by step guide -->
+          <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-decimal list-inside bg-white/70 p-3 rounded-xl">
+            <li>আপনার <strong>bKash অ্যাপ</strong> ওপেন করুন অথবা <strong>*247#</strong> ডায়াল করুন।</li>
+            <li><strong>Send Money</strong> অথবা <strong>Payment</strong> অপশনে গিয়ে <strong class="text-bkash">01975567611</strong> নম্বরটি দিন।</li>
+            <li>সর্বমোট <strong id="instructionAmount" class="text-bkash">৳0</strong> টাকা পাঠিয়ে পিন দিয়ে লেনদেন সম্পন্ন করুন।</li>
+            <li>ফিরতি মেসেজ থেকে <strong>Transaction ID (TrxID)</strong> এবং আপনার বিকাশ নম্বর নিচে লিখুন।</li>
+          </ol>
+
+          <!-- Sender bKash & TrxID Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন *</label>
+              <input
+                type="tel"
+                id="senderBkash"
+                required
+                placeholder="01XXXXXXXXX"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-bkash-border focus:outline-none focus:border-bkash text-sm font-medium"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">বিকাশ ট্রানজেকশন আইডি (TrxID) *</label>
+              <input
+                type="text"
+                id="bkashTrxId"
+                required
+                placeholder="যেমন: BJK78A92LP"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-bkash-border focus:outline-none focus:border-bkash text-sm font-bold uppercase"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onclick="closeCheckoutModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition cursor-pointer"
+          >
+            বাতিল করুন
+          </button>
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-xl bg-bkash hover:bg-bkash-dark text-white text-sm sm:text-base font-bold shadow-lg shadow-pink-200 transition cursor-pointer"
+          >
+            অর্ডার কনফার্ম করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER RECEIPT MODAL ==================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6">
+    <div class="max-w-lg mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6">
+      <div class="bg-emerald-600 text-white p-6 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-white/20 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold">অভিনন্দন! আপনার অর্ডার গৃহীত হয়েছে</h3>
+        <p class="text-xs sm:text-sm text-emerald-100 mt-1">আমরা দ্রুত আপনার বিকাশ পেমেন্ট যাচাই করে ডেলিভারি প্রক্রিয়া শুরু করব।</p>
+      </div>
+
+      <div id="receiptDetails" class="p-5 sm:p-6 space-y-4 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-6 pb-6 flex flex-wrap gap-3">
+        <button
+          onclick="window.print()"
+          class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition cursor-pointer"
+        >
+          রসিদ প্রিন্ট করুন
+        </button>
+        <button
+          onclick="closeReceiptModal()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-bkash text-white font-semibold text-sm hover:bg-bkash-dark transition cursor-pointer"
+        >
+          ঠিক আছে
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN ADD / MANAGE PRODUCT MODAL ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">স্টোর অ্যাডমিন প্যানেল</h3>
+          <p class="text-xs text-slate-300">নতুন পণ্য যোগ করুন অথবা বিদ্যমান পণ্য পরিচালনা করুন</p>
+        </div>
+        <button onclick="closeAdminModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Add New Product Form -->
+        <form id="addProductForm" onsubmit="handleAddProduct(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3.5">
+          <h4 class="font-bold text-slate-800 text-base">নতুন পণ্য যোগ করুন</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">পণ্যের নাম *</label>
+              <input type="text" id="newProdName" required placeholder="যেমন: স্মার্ট ওয়াচ আল্ট্রা" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">মূল্য (টাকায়) *</label>
+              <input type="number" id="newProdPrice" required min="1" placeholder="যেমন: 1250" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি *</label>
+              <select id="newProdCategory" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                <option value="গ্যাজেট ও এক্সেসরিজ">গ্যাজেট ও এক্সেসরিজ</option>
+                <option value="বই ও স্টাডি গাইড">বই ও স্টাডি গাইড</option>
+                <option value="লাইফস্টাইল ও ফ্যাশন">লাইফস্টাইল ও ফ্যাশন</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ছবির URL (ঐচ্ছিক)</label>
+              <input type="url" id="newProdImage" placeholder="খালি রাখলে অটো আইকন বসবে" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">সংক্ষিপ্ত বিবরণ *</label>
+              <input type="text" id="newProdDesc" required placeholder="পণ্যের মূল বৈশিষ্ট্য লিখুন..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">
+              পণ্য যুক্ত করুন
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Products Manager -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold text-slate-800 text-sm">বর্তমান পণ্য তালিকা</h4>
+            <button onclick="resetDefaultProducts()" class="text-xs text-rose-600 hover:underline cursor-pointer">
+              ডিফল্ট পণ্য রিসেট করুন
+            </button>
+          </div>
+          <div id="adminProductList" class="max-h-56 overflow-y-auto divide-y divide-slate-200 border border-slate-200 rounded-xl">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER HISTORY MODAL ==================== -->
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">অর্ডার তালিকা ও বিকাশ পেমেন্ট রেকর্ড</h3>
+          <p class="text-xs text-slate-300">বিকাশ নম্বর 01975567611-এ প্রাপ্ত অর্ডারসমূহ</p>
+        </div>
+        <button onclick="closeOrdersModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="ordersListContainer" class="p-5 max-h-[70vh] overflow-y-auto space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">কপি করা হয়েছে!</span>
+  </div>
+
+  <script>
+    // ==================== CONSTANTS & INITIAL DATA ====================
+    const MERCHANT_BKASH = "01975567611";
+    const STORAGE_KEYS = {
+      PRODUCTS: "smartshop_products_v1",
+      CART: "smartshop_cart_v1",
+      ORDERS: "smartshop_orders_v1"
+    };
+
+    // Default realistic product catalog in Bengali with crisp built-in SVG visuals
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "prod-1",
+        name: "প্রো ওয়্যারলেস ইয়ারবাডস (ANC)",
+        price: 1450,
+        category: "গ্যাজেট ও এক্সেসরিজ",
+        description: "নয়েজ ক্যান্সেলেশন সুবিধা ও ২৪ ঘণ্টা ব্যাটারি ব্যাকআপসহ প্রিমিয়াম ব্লুটুথ ইয়ারবাড।",
+        themeColor: "#fdf2f7",
+        accentColor: "#e2136e",
+        iconType: "earbuds",
+        image: ""
+      },
+      {
+        id: "prod-2",
+        name: "ডিজিটাল মার্কেটিং ও কন্টেন্ট মাস্টারি বই",
+        price: 480,
+        category: "বই ও স্টাডি গাইড",
+        description: "ফেসবুক ও ইউটিউব মনিটাইজেশন এবং অনলাইন আয়ের পূর্ণাঙ্গ বাংলা গাইডবুক।",
+        themeColor: "#eff6ff",
+        accentColor: "#2563eb",
+        iconType: "book",
+        image: ""
+      },
+      {
+        id: "prod-3",
+        name: "স্মার্ট ফিটনেস ওয়াচ সিরিজ ৮",
+        price: 1890,
+        category: "গ্যাজেট ও এক্সেসরিজ",
+        description: "হার্ট রেট মনিটর, কলিং ফিচার ও ওয়াটার রেজিস্ট্যান্ট অ্যামোলেড ডিসপ্লে স্মার্টওয়াচ।",
+        themeColor: "#f0fdf4",
+        accentColor: "#16a34a",
+        iconType: "watch",
+        image: ""
+      },
+      {
+        id: "prod-4",
+        name: "প্রিমিয়াম লেদার ওয়ালেট ও কার্ড হোল্ডার",
+        price: 650,
+        category: "লাইফস্টাইল ও ফ্যাশন",
+        description: "খাঁটি চামড়ার তৈরি টেকসই ও স্টাইলিশ মানিব্যাগ, গিফট বক্সসহ।",
+        themeColor: "#fffbeb",
+        accentColor: "#d97706",
+        iconType: "wallet",
+        image: ""
+      },
+      {
+        id: "prod-5",
+        name: "ফাস্ট চার্জিং পাওয়ার ব্যাংক ১০,০০০ mAh",
+        price: 1350,
+        category: "গ্যাজেট ও এক্সেসরিজ",
+        description: "২২.৫ ওয়াট সুপার ফাস্ট চার্জিং ও ডুয়াল ইউএসবি আউটপুট পোর্ট।",
+        themeColor: "#f5f3ff",
+        accentColor: "#7c3aed",
+        iconType: "powerbank",
+        image: ""
+      },
+      {
+        id: "prod-6",
+        name: "স্পোকেন ইংলিশ ও কমিউনিকেশন হ্যান্ডবুক",
+        price: 390,
+        category: "বই ও স্টাডি গাইড",
+        description: "দৈনন্দিন জীবনে ইংরেজিতে কথা বলার সহজ কৌশল ও ভোকাবুলারি সংকলন।",
+        themeColor: "#ecfeff",
+        accentColor: "#0891b2",
+        iconType: "book",
+        image: ""
+      },
+      {
+        id: "prod-7",
+        name: "ওয়াটারপ্রুফ ট্রাভেল ও ল্যাপটপ ব্যাকপ্যাক",
+        price: 1150,
+        category: "লাইফস্টাইল ও ফ্যাশন",
+        description: "১৫.৬ ইঞ্চি ল্যাপটপ কম্পার্টমেন্ট ও ইউএসবি চার্জিং পোর্টযুক্ত আধুনিক ব্যাগ।",
+        themeColor: "#fff1f2",
+        accentColor: "#e11d48",
+        iconType: "bag",
+        image: ""
+      },
+      {
+        id: "prod-8",
+        name: "মিনি পোর্টেবল ডেস্ক ফ্যান (রিচার্জেবল)",
+        price: 550,
+        category: "লাইফস্টাইল ও ফ্যাশন",
+        description: "লোডশেডিংয়ে পড়ার টেবিল বা অফিস ডেস্কের জন্য ৩ স্পিডযুক্ত সাইলেন্ট ফ্যান।",
+        themeColor: "#f0fdfa",
+        accentColor: "#0d9488",
+        iconType: "gadget",
+        image: ""
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    let products = [];
+    let cart = [];
+    let orders = [];
+    let selectedCategory = "সব পণ্য";
+    let searchQuery = "";
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderCategoryTabs();
+      renderProducts();
+      updateCartUI();
+      updateOrderBadge();
+    });
+
+    function loadState() {
+      try {
+        const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+        if (!savedProducts) {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        }
+
+        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+        cart = savedCart ? JSON.parse(savedCart) : [];
+
+        const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+        orders = savedOrders ? JSON.parse(savedOrders) : [];
+      } catch (e) {
+        products = [...DEFAULT_PRODUCTS];
+        cart = [];
+        orders = [];
+      }
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    }
+
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+    }
+
+    function saveOrders() {
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    }
+
+    // ==================== SVG PRODUCT ILLUSTRATIONS ====================
+    function getProductVisualHTML(product) {
+      if (product.image && product.image.trim() !== "") {
+        return `<img src="${product.image}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-44 object-cover" />
+                <div style="display:none; background:${product.themeColor || '#f1f5f9'};" class="w-full h-44 items-center justify-center">
+                  ${getSvgGraphic(product.iconType, product.accentColor || '#e2136e')}
+                </div>`;
+      }
+      return `<div style="background:${product.themeColor || '#fdf2f7'};" class="w-full h-44 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                ${getSvgGraphic(product.iconType, product.accentColor || '#e2136e')}
+              </div>`;
+    }
+
+    function getSvgGraphic(type, color) {
+      const icons = {
+        earbuds: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <rect x="14" y="16" width="36" height="34" rx="14" fill="white"/>
+          <path d="M14 28h36" />
+          <circle cx="25" cy="22" r="2.5" fill="${color}"/>
+          <circle cx="39" cy="22" r="2.5" fill="${color}"/>
+          <circle cx="32" cy="38" r="2" fill="${color}"/>
+        </svg>`,
+        book: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <path d="M16 12h28a4 4 0 014 4v32a4 4 0 01-4 4H16a4 4 0 01-4-4V16a4 4 0 014-4z" fill="white"/>
+          <path d="M20 12v40M26 22h14M26 29h10" stroke-linecap="round"/>
+        </svg>`,
+        watch: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <rect x="24" y="8" width="16" height="48" rx="4" fill="white"/>
+          <rect x="18" y="18" width="28" height="28" rx="7" fill="white"/>
+          <path d="M32 25v7l5 3" stroke-linecap="round"/>
+        </svg>`,
+        wallet: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <rect x="12" y="18" width="40" height="28" rx="6" fill="white"/>
+          <path d="M40 28h12v8H40a4 4 0 010-8z" fill="${color}" fill-opacity="0.15"/>
+          <circle cx="42" cy="32" r="1.5" fill="${color}"/>
+        </svg>`,
+        powerbank: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <rect x="20" y="10" width="24" height="44" rx="5" fill="white"/>
+          <path d="M33 22l-5 10h8l-5 10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        bag: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <path d="M18 22h28l3 30H15l3-30z" fill="white"/>
+          <path d="M25 22v-4a7 7 0 0114 0v4" stroke-linecap="round"/>
+          <rect x="23" y="32" width="18" height="12" rx="2"/>
+        </svg>`,
+        gadget: `<svg class="w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="2.5">
+          <circle cx="32" cy="26" r="14" fill="white"/>
+          <circle cx="32" cy="26" r="4" fill="${color}"/>
+          <path d="M26 40l-4 12h20l-4-12" fill="white"/>
+        </svg>`
+      };
+      return icons[type] || icons.gadget;
+    }
+
+    // ==================== RENDER CATEGORIES & PRODUCTS ====================
+    function renderCategoryTabs() {
+      const categories = ["সব পণ্য", ...new Set(products.map(p => p.category))];
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = categories.map(cat => {
+        const active = cat === selectedCategory;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+              active
+                ? "bg-bkash text-white shadow-sm shadow-pink-200"
+                : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById("searchInputDesktop").value = val;
+      document.getElementById("searchInputMobile").value = val;
+      renderProducts();
+    }
+
+    function resetFilters() {
+      selectedCategory = "সব পণ্য";
+      searchQuery = "";
+      document.getElementById("searchInputDesktop").value = "";
+      document.getElementById("searchInputMobile").value = "";
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyProductState");
+
+      const filtered = products.filter(p => {
+        const matchesCat = selectedCategory === "সব পণ্য" || p.category === selectedCategory;
+        const matchesQuery =
+          !searchQuery ||
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.description.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = filtered.map(product => {
+        const inCartItem = cart.find(item => item.id === product.id);
+        return `
+          <div class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+            <div class="relative overflow-hidden border-b border-slate-100">
+              ${getProductVisualHTML(product)}
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur text-[11px] font-semibold text-slate-700 shadow-2xs">
+                ${product.category}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 line-clamp-1 mb-1" title="${product.name}">
+                  ${product.name}
+                </h4>
+                <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-3">
+                  ${product.description}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs text-slate-400 block">মূল্য</span>
+                  <span class="text-lg font-bold text-bkash">৳${product.price.toLocaleString('bn-BD')}</span>
+                </div>
+
+                <button
+                  onclick="addToCart('${product.id}')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                    inCartItem
+                      ? "bg-slate-900 text-white hover:bg-slate-800"
+                      : "bg-bkash text-white hover:bg-bkash-dark shadow-xs shadow-pink-200"
+                  }"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  <span>${inCartItem ? `কার্টে আছে (${inCartItem.qty})` : "কার্টে যোগ করুন"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==================== SHOPPING CART LOGIC ====================
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          qty: 1
+        });
+      }
+
+      saveCart();
+      updateCartUI();
+      renderProducts();
+      showToast(`"${product.name}" কার্টে যোগ করা হয়েছে!`);
+    }
+
+    function changeCartQty(productId, delta) {
+      const index = cart.findIndex(item => item.id === productId);
+      if (index === -1) return;
+
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+
+      saveCart();
+      updateCartUI();
+      renderProducts();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      saveCart();
+      updateCartUI();
+      renderProducts();
+    }
+
+    function getDeliveryCharge() {
+      const selected = document.querySelector('input[name="deliveryZone"]:checked');
+      return selected ? parseInt(selected.value, 10) : 60;
+    }
+
+    function getCartTotals() {
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const delivery = cart.length > 0 ? getDeliveryCharge() : 0;
+      const total = subtotal + delivery;
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      return { subtotal, delivery, total, totalItems };
+    }
+
+    function updateCartUI() {
+      const { subtotal, delivery, total, totalItems } = getCartTotals();
+
+      document.getElementById("cartBadge").textContent = totalItems;
+      document.getElementById("drawerCartCount").textContent = totalItems;
+
+      const emptyMsg = document.getElementById("emptyCartMessage");
+      const itemsList = document.getElementById("cartItemsList");
+      const summaryBox = document.getElementById("cartSummaryBox");
+      const footerAction = document.getElementById("cartFooterAction");
+
+      if (cart.length === 0) {
+        emptyMsg.classList.remove("hidden");
+        itemsList.innerHTML = "";
+        summaryBox.classList.add("hidden");
+        footerAction.classList.add("hidden");
+        return;
+      }
+
+      emptyMsg.classList.add("hidden");
+      summaryBox.classList.remove("hidden");
+      footerAction.classList.remove("hidden");
+
+      itemsList.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex-1 min-w-0">
+            <h5 class="text-sm font-bold text-slate-900 truncate">${item.name}</h5>
+            <p class="text-xs text-slate-500">৳${item.price} × ${item.qty} = <strong class="text-slate-800">৳${item.price * item.qty}</strong></p>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">-</button>
+            <span class="w-6 text-center text-sm font-bold">${item.qty}</span>
+            <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">+</button>
+            <button onclick="removeFromCart('${item.id}')" class="ml-1 p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer" title="মুছে ফেলুন">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("cartSubtotal").textContent = `৳${subtotal}`;
+      document.getElementById("cartDeliveryFee").textContent = `৳${delivery}`;
+      document.getElementById("cartGrandTotal").textContent = `৳${total}`;
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById("cartDrawer");
+      const backdrop = document.getElementById("cartBackdrop");
+      if (open) {
+        backdrop.classList.remove("hidden");
+        drawer.classList.remove("translate-x-full");
+      } else {
+        backdrop.classList.add("hidden");
+        drawer.classList.add("translate-x-full");
+      }
+    }
+
+    // ==================== BKASH CHECKOUT & CLIPBOARD ====================
+    function copyTextToClipboard(text, callback) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (callback) callback();
+        }).catch(() => {
+          fallbackCopyText(text, callback);
+        });
+      } else {
+        fallbackCopyText(text, callback);
+      }
+    }
+
+    function fallbackCopyText(text, callback) {
+      const temp = document.createElement("input");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      if (callback) callback();
+    }
+
+    function copyBkashQuick() {
+      copyTextToClipboard(MERCHANT_BKASH, () => {
+        showToast(`বিকাশ নম্বর ${MERCHANT_BKASH} কপি করা হয়েছে!`);
+      });
+    }
+
+    function copyCheckoutBkash() {
+      copyTextToClipboard(MERCHANT_BKASH, () => {
+        const feedback = document.getElementById("checkoutCopyFeedback");
+        feedback.textContent = `✓ বিকাশ নম্বর ${MERCHANT_BKASH} কপি হয়েছে! এখন বিকাশ অ্যাপ থেকে পেমেন্ট করুন।`;
+        feedback.classList.remove("hidden");
+        showToast(`নম্বর কপি হয়েছে: ${MERCHANT_BKASH}`);
+      });
+    }
+
+    function openCheckoutModal() {
+      if (cart.length === 0) return;
+      toggleCartDrawer(false);
+
+      const { total } = getCartTotals();
+      document.getElementById("checkoutPayableAmount").textContent = `৳${total}`;
+      document.getElementById("instructionAmount").textContent = `৳${total}`;
+      document.getElementById("checkoutCopyFeedback").classList.add("hidden");
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    function submitOrder(event) {
+      event.preventDefault();
+      if (cart.length === 0) return;
+
+      const custName = document.getElementById("custName").value.trim();
+      const custPhone = document.getElementById("custPhone").value.trim();
+      const custAddress = document.getElementById("custAddress").value.trim();
+      const senderBkash = document.getElementById("senderBkash").value.trim();
+      const bkashTrxId = document.getElementById("bkashTrxId").value.trim().toUpperCase();
+
+      const { subtotal, delivery, total } = getCartTotals();
+      const deliveryZoneText = delivery === 60 ? "কুষ্টিয়ার ভেতরে" : "কুষ্টিয়ার বাইরে";
+
+      const newOrder = {
+        orderId: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toLocaleString("bn-BD"),
+        customer: { name: custName, phone: custPhone, address: custAddress },
+        payment: {
+          method: "bKash",
+          receiverNumber: MERCHANT_BKASH,
+          senderNumber: senderBkash,
+          trxId: bkashTrxId,
+          status: "যাচাইকরণ প্রক্রিয়াধীন"
+        },
+        items: [...cart],
+        subtotal,
+        deliveryZone: deliveryZoneText,
+        deliveryCharge: delivery,
+        grandTotal: total
+      };
+
+      orders.unshift(newOrder);
+      saveOrders();
+      updateOrderBadge();
+
+      // Clear cart
+      cart = [];
+      saveCart();
+      updateCartUI();
+      renderProducts();
+
+      // Reset form & show receipt
+      document.getElementById("checkoutForm").reset();
+      closeCheckoutModal();
+      showOrderReceipt(newOrder);
+    }
+
+    function showOrderReceipt(order) {
+      const container = document.getElementById("receiptDetails");
+      container.innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex justify-between items-center">
+          <div>
+            <span class="text-xs text-slate-500 block">অর্ডার আইডি</span>
+            <strong class="text-base text-slate-900">${order.orderId}</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-500 block">তারিখ ও সময়</span>
+            <span class="text-xs font-medium text-slate-700">${order.date}</span>
+          </div>
+        </div>
+
+        <div class="bg-bkash-light border border-bkash-border rounded-xl p-3.5 space-y-1">
+          <p class="text-xs font-bold text-bkash uppercase">বিকাশ পেমেন্ট তথ্য</p>
+          <p class="text-xs text-slate-700">প্রাপক বিকাশ নম্বর: <strong>${order.payment.receiverNumber}</strong></p>
+          <p class="text-xs text-slate-700">প্রেরক বিকাশ নম্বর: <strong>${order.payment.senderNumber}</strong></p>
+          <p class="text-xs text-slate-700">ট্রানজেকশন আইডি (TrxID): <strong class="text-bkash">${order.payment.trxId}</strong></p>
+        </div>
+
+        <div class="space-y-1">
+          <p class="font-bold text-slate-800">ডেলিভারি ঠিকানা:</p>
+          <p class="text-slate-700">${order.customer.name} (${order.customer.phone})</p>
+          <p class="text-slate-600 text-xs">${order.customer.address} (${order.deliveryZone})</p>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 space-y-1.5">
+          <p class="font-bold text-slate-800 mb-1">অর্ডারকৃত পণ্যসমূহ:</p>
+          ${order.items.map(i => `
+            <div class="flex justify-between text-xs text-slate-700">
+              <span>${i.name} × ${i.qty}</span>
+              <span class="font-semibold">৳${i.price * i.qty}</span>
+            </div>
+          `).join("")}
+          <div class="flex justify-between text-xs text-slate-600 pt-1 border-t border-dashed border-slate-200">
+            <span>ডেলিভারি চার্জ (${order.deliveryZone})</span>
+            <span>৳${order.deliveryCharge}</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-slate-900 pt-1">
+            <span>মোট পরিশোধিত:</span>
+            <span class="text-bkash">৳${order.grandTotal}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("receiptModal").classList.remove("hidden");
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receiptModal").classList.add("hidden");
+    }
+
+    // ==================== ORDER HISTORY MODAL ====================
+    function updateOrderBadge() {
+      document.getElementById("orderCountBadge").textContent = orders.length;
+    }
+
+    function openOrdersModal() {
+      const container = document.getElementById("ordersListContainer");
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10">
+            <p class="font-semibold text-slate-700">এখনো কোনো অর্ডার করা হয়নি</p>
+            <p class="text-xs text-slate-500 mt-1">পণ্য কার্টে যোগ করে বিকাশে পেমেন্ট করলে এখানে অর্ডার তালিকা দেখা যাবে।</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = orders.map(order => `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div>
+                <span class="font-bold text-slate-900 text-sm">${order.orderId}</span>
+                <span class="text-xs text-slate-500 ml-2">${order.date}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
+                ${order.payment.status}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+              <div>
+                <p><strong>ক্রেতা:</strong> ${order.customer.name} (${order.customer.phone})</p>
+                <p class="text-slate-500">${order.customer.address}</p>
+              </div>
+              <div class="sm:text-right">
+                <p><strong>বিকাশ প্রেরক:</strong> ${order.payment.senderNumber}</p>
+                <p><strong>TrxID:</strong> <span class="text-bkash font-bold">${order.payment.trxId}</span></p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-600">${order.items.map(i => `${i.name} (${i.qty})`).join(", ")}</span>
+              <strong class="text-sm text-bkash">মোট: ৳${order.grandTotal}</strong>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("ordersModal").classList.remove("hidden");
+    }
+
+    function closeOrdersModal() {
+      document.getElementById("ordersModal").classList.add("hidden");
+    }
+
+    // ==================== ADMIN PANEL (ADD / DELETE PRODUCTS) ====================
+    function openAdminModal() {
+      renderAdminProductList();
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function handleAddProduct(event) {
+      event.preventDefault();
+      const name = document.getElementById("newProdName").value.trim();
+      const price = parseInt(document.getElementById("newProdPrice").value, 10);
+      const category = document.getElementById("newProdCategory").value;
+      const image = document.getElementById("newProdImage").value.trim();
+      const description = document.getElementById("newProdDesc").value.trim();
+
+      const iconMap = {
+        "গ্যাজেট ও এক্সেসরিজ": "gadget",
+        "বই ও স্টাডি গাইড": "book",
+        "লাইফস্টাইল ও ফ্যাশন": "bag"
+      };
+
+      const newProduct = {
+        id: "prod-" + Date.now(),
+        name,
+        price,
+        category,
+        description,
+        themeColor: "#fdf2f7",
+        accentColor: "#e2136e",
+        iconType: iconMap[category] || "gadget",
+        image
+      };
+
+      products.unshift(newProduct);
+      saveProducts();
+      renderCategoryTabs();
+      renderProducts();
+      renderAdminProductList();
+
+      document.getElementById("addProductForm").reset();
+      showToast(`নতুন পণ্য "${name}" যোগ করা হয়েছে!`);
+    }
+
+    function deleteProduct(productId) {
+      products = products.filter(p => p.id !== productId);
+      cart = cart.filter(c => c.id !== productId);
+      saveProducts();
+      saveCart();
+      renderCategoryTabs();
+      renderProducts();
+      updateCartUI();
+      renderAdminProductList();
+      showToast("পণ্যটি তালিকা থেকে মুছে ফেলা হয়েছে।");
+    }
+
+    function resetDefaultProducts() {
+      products = [...DEFAULT_PRODUCTS];
+      saveProducts();
+      renderCategoryTabs();
+      renderProducts();
+      renderAdminProductList();
+      showToast("ডিফল্ট পণ্যসমূহ পুনরায় লোড করা হয়েছে।");
+    }
+
+    function renderAdminProductList() {
+      const list = document.getElementById("adminProductList");
+      list.innerHTML = products.map(p => `
+        <div class="p-3 flex items-center justify-between gap-2 bg-white text-sm">
+          <div>
+            <p class="font-bold text-slate-800">${p.name}</p>
+            <p class="text-xs text-slate-500">${p.category} • ৳${p.price}</p>
+          </div>
+          <button
+            onclick="deleteProduct('${p.id}')"
+            class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold cursor-pointer"
+          >
+            মুছুন
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // ==================== TOAST NOTIFICATION ====================
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = message;
+      toast.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
